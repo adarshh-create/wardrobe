@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wardrobe</title>
+    <link rel="stylesheet" href="wardrobe.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Wardrobe</h1>
+            <div class="header-controls">
+                <div class="storage-indicator" title="Storage Usage">
+                    <span id="storageText">0%</span>
+                    <div class="storage-bar">
+                        <div class="storage-fill" id="storageFill"></div>
+                    </div>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">🌓</button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="wardrobe-section">
+                <div class="wardrobe-header">
+                    <h2 class="wardrobe-title">My Wardrobe</h2>
+                    <div class="wardrobe-actions">
+                        <button class="btn-header" onclick="openImportModal()">Import</button>
+                        <button class="btn-header" onclick="exportWardrobe()">Export</button>
+                        <button class="btn-header" onclick="optimizeStorage()">Optimize</button>
+                    </div>
+                </div>
+                <div class="wardrobe-doors" onclick="toggleDoors()" tabindex="0" role="button" aria-label="Open wardrobe doors" onkeydown="handleKeyPress(event, toggleDoors)">
+                    <div class="door door-left">
+                        <span>Click to Open</span>
+                    </div>
+                    <div class="door door-right">
+                        <span>Your Wardrobe</span>
+                    </div>
+                    <div class="wardrobe-content">
+                        <span>Your clothes will appear here!</span>
+                    </div>
+                </div>
+
+                <div class="upload-section">
+                    <div class="upload-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="clothesFile">Upload Clothes Image</label>
+                                <input type="file" id="clothesFile" accept="image/*" onchange="previewImage(this)">
+                                <div class="image-preview" id="imagePreview"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="clothesName">Clothes Name</label>
+                                <input type="text" id="clothesName" placeholder="e.g., Blue Jeans" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="clothesCategory">Category</label>
+                                <select id="clothesCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="tops">Tops</option>
+                                    <option value="bottoms">Bottoms</option>
+                                    <option value="shoes">Shoes</option>
+                                    <option value="accessories">Accessories</option>
+                                    <option value="outerwear">Outerwear</option>
+                                    <option value="formal">Formal</option>
+                                    <option value="sportswear">Sportswear</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="clothesColor">Color</label>
+                                <select id="clothesColor">
+                                    <option value="">Select Color</option>
+                                    <option value="red">Red</option>
+                                    <option value="blue">Blue</option>
+                                    <option value="green">Green</option>
+                                    <option value="black">Black</option>
+                                    <option value="white">White</option>
+                                    <option value="gray">Gray</option>
+                                    <option value="brown">Brown</option>
+                                    <option value="pink">Pink</option>
+                                    <option value="yellow">Yellow</option>
+                                    <option value="purple">Purple</option>
+                                    <option value="orange">Orange</option>
+                                    <option value="navy">Navy</option>
+                                    <option value="beige">Beige</option>
+                                    <option value="multicolor">Multicolor</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="clothesSeason">Season</label>
+                                <select id="clothesSeason">
+                                    <option value="">Select Season</option>
+                                    <option value="spring">Spring</option>
+                                    <option value="summer">Summer</option>
+                                    <option value="fall">Fall</option>
+                                    <option value="winter">Winter</option>
+                                    <option value="all-season">All Season</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="clothesTags">Tags (comma-separated)</label>
+                                <input type="text" id="clothesTags" placeholder="casual, work, party">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <button type="button" onclick="addClothes()" id="addClothesBtn">Add to Wardrobe</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="category-counters">
+                    <div class="counter">
+                        <div class="counter-number" id="topsCount">0</div>
+                        <div class="counter-label">Tops</div>
+                    </div>
+                    <div class="counter">
+                        <div class="counter-number" id="bottomsCount">0</div>
+                        <div class="counter-label">Bottoms</div>
+                    </div>
+                    <div class="counter">
+                        <div class="counter-number" id="shoesCount">0</div>
+                        <div class="counter-label">Shoes</div>
+                    </div>
+                    <div class="counter">
+                        <div class="counter-number" id="accessoriesCount">0</div>
+                        <div class="counter-label">Accessories</div>
+                    </div>
+                    <div class="counter">
+                        <div class="counter-number" id="totalCount">0</div>
+                        <div class="counter-label">Total</div>
+                    </div>
+                </div>
+                <div class="filters-section">
+                    <div class="filters-grid">
+                        <div class="form-group">
+                            <label for="searchClothes">Search Clothes</label>
+                            <input type="text" id="searchClothes" placeholder="Search by name or tags..." oninput="debouncedFilter()">
+                        </div>
+                        <div class="form-group">
+                            <label for="filterCategory">Filter by Category</label>
+                            <select id="filterCategory" onchange="filterClothes()">
+                                <option value="">All Categories</option>
+                                <option value="tops">Tops</option>
+                                <option value="bottoms">Bottoms</option>
+                                <option value="shoes">Shoes</option>
+                                <option value="accessories">Accessories</option>
+                                <option value="outerwear">Outerwear</option>
+                                <option value="formal">Formal</option>
+                                <option value="sportswear">Sportswear</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterColor">Filter by Color</label>
+                            <select id="filterColor" onchange="filterClothes()">
+                                <option value="">All Colors</option>
+                                <option value="red">Red</option>
+                                <option value="blue">Blue</option>
+                                <option value="green">Green</option>
+                                <option value="black">Black</option>
+                                <option value="white">White</option>
+                                <option value="gray">Gray</option>
+                                <option value="brown">Brown</option>
+                                <option value="pink">Pink</option>
+                                <option value="yellow">Yellow</option>
+                                <option value="purple">Purple</option>
+                                <option value="orange">Orange</option>
+                                <option value="navy">Navy</option>
+                                <option value="beige">Beige</option>
+                                <option value="multicolor">Multicolor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterSeason">Filter by Season</label>
+                            <select id="filterSeason" onchange="filterClothes()">
+                                <option value="">All Seasons</option>
+                                <option value="spring">Spring</option>
+                                <option value="summer">Summer</option>
+                                <option value="fall">Fall</option>
+                                <option value="winter">Winter</option>
+                                <option value="all-season">All Season</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="btn-small" onclick="clearFilters()">Clear Filters</button>
+                        <button class="btn-small" onclick="randomOutfit()">Random Outfit</button>
+                        <button class="btn-small" onclick="smartOutfit()">Smart Outfit</button>
+                        <button class="btn-small btn-error" onclick="clearWardrobe()">Clear Wardrobe</button>
+                    </div>
+                </div>
+
+                <div class="clothes-grid" id="clothesGrid">
+                    <div class="empty-state">
+                        Upload your first clothing item to get started!
+                    </div>
+                </div>
+            </div>
+            <div class="outfit-section">
+                <div class="outfit-header">
+                    <h2>Outfit Manager</h2>
+                    <div class="outfit-tabs">
+                        <button class="outfit-tab active" onclick="switchOutfitTab('current')">Current</button>
+                        <button class="outfit-tab" onclick="switchOutfitTab('saved')">Saved</button>
+                        <button class="outfit-tab" onclick="switchOutfitTab('planner')">Planner</button>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="currentOutfitTab">
+                    <div class="outfit-preview" id="outfitPreview" ondrop="dropClothes(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                        <div class="empty-state">
+                            <p>Drag clothes here to create an outfit</p>
+                            <p style="font-size: 12px; margin-top: 5px;">Or use the "Random Outfit" or "Smart Outfit" buttons</p>
+                        </div>
+                    </div>
+
+                    <div class="outfit-controls">
+                        <div class="outfit-form">
+                            <div class="form-row">
+                                <input type="text" id="outfitName" placeholder="Enter outfit name...">
+                                <select id="outfitCategory">
+                                    <option value="">Occasion</option>
+                                    <option value="casual">Casual</option>
+                                    <option value="work">Work</option>
+                                    <option value="formal">Formal</option>
+                                    <option value="party">Party</option>
+                                    <option value="date">Date</option>
+                                    <option value="sport">Sport</option>
+                                    <option value="travel">Travel</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <select id="outfitSeason">
+                                    <option value="">Season</option>
+                                    <option value="spring">Spring</option>
+                                    <option value="summer">Summer</option>
+                                    <option value="fall">Fall</option>
+                                    <option value="winter">Winter</option>
+                                    <option value="all-season">All Season</option>
+                                </select>
+                                <input type="text" id="outfitTags" placeholder="Tags (comma-separated)">
+                            </div>
+                        </div>
+                        
+                        <div class="outfit-actions">
+                            <button onclick="saveOutfit()" class="btn-success">Save Outfit</button>
+                            <button onclick="clearOutfit()" class="btn-error">Clear Outfit</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="savedOutfitsTab" style="display: none;">
+                    <div class="saved-outfits" id="savedOutfits">
+                    </div>
+                </div>
+                <div class="tab-content" id="plannerTab" style="display: none;">
+                    <div class="outfit-planner">
+                        <div style="padding: 20px;">
+                            <h3>7-Day Outfit Planner</h3>
+                            <div class="planner-grid" id="plannerGrid">
+                            </div>
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <button onclick="generateWeekPlan()" class="btn-success">Generate Week Plan</button>
+                                <button onclick="clearWeekPlan()" class="btn-error">Clear Plan</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="notes-section">
+                    <div class="notes-header" onclick="toggleNotes()" tabindex="0" role="button" aria-label="Toggle notes section" onkeydown="handleKeyPress(event, toggleNotes)">
+                        <span>Notes & Style Tips</span>
+                        <span id="notesToggle">▼</span>
+                    </div>
+                    <div class="notes-content" id="notesContent">
+                        <textarea class="notes-textarea" id="notesTextarea" placeholder="Write styling tips, outfit ideas, care instructions, or any notes here..." oninput="saveNotes()"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Import Wardrobe Data</h3>
+                <button class="modal-close" onclick="closeImportModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="importFile">Select backup file (.json)</label>
+                <input type="file" id="importFile" accept=".json" onchange="handleImportFile(this)">
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="mergeData" checked>
+                    Merge with existing data (uncheck to replace)
+                </label>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button onclick="importWardrobe()" class="btn-success">Import</button>
+                <button onclick="closeImportModal()" class="btn-error">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <div id="notification" class="notification"></div>
+
+    <script src="wardrobe.js"></script>
+</body>
+</html>
